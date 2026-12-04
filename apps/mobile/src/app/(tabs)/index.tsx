@@ -14,7 +14,7 @@ import { verticalOptions, HomePanel } from '@/features/home/HomePanel';
 import { CrosshairIcon } from '@/design/icons';
 import { useIsDesktopLayout, useTabBarClearance } from '@/design/layout';
 import { useTheme } from '@/design/theme';
-import { layout, space } from '@/design/tokens';
+import { layout, radius, space } from '@/design/tokens';
 import { HomeIdle } from '@/features/home/HomeIdle';
 import { HomeSearchPill } from '@/features/home/HomeSearchPill';
 import { MapCanvas } from '@/features/map/MapCanvas';
@@ -56,7 +56,7 @@ function useMapTrip(): MapTrip | null {
 
 export default function HomeScreen() {
   const desktop = useIsDesktopLayout();
-  const { colors } = useTheme();
+  const { colors, elevation } = useTheme();
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const trip = useMapTrip();
@@ -65,6 +65,7 @@ export default function HomeScreen() {
   const [center, setCenter] = useState<LatLng>(
     () => useDeviceLocation.getState().lastKnown ?? defaultCenter,
   );
+  const [idleHeight, setIdleHeight] = useState<number>(layout.sheetPeek);
   const vertical = useVertical((state) => state.vertical);
   const setVertical = useVertical((state) => state.setVertical);
   const deliveryAddress = useDeliveryAddress();
@@ -178,7 +179,7 @@ export default function HomeScreen() {
           trip={null}
           places={places}
           onPlacePress={openPlace}
-          insets={{ top: insets.top, bottom: layout.sheetPeek - layout.mapSheetOverlap }}
+          insets={{ top: insets.top, bottom: Math.max(0, idleHeight - layout.mapSheetOverlap) }}
           showsUserLocation
         />
         <GlassGroup
@@ -200,22 +201,22 @@ export default function HomeScreen() {
             {locateButton}
           </View>
         </GlassGroup>
-        <Sheet
-          index={0}
-          snapPoints={[layout.sheetPeek, `${layout.sheetMaxRatio * 100}%`]}
-          topInset={insets.top}
-          tone="background"
+        <View
           accessibilityLabel="Home"
+          onLayout={(event) => {
+            setIdleHeight(Math.round(event.nativeEvent.layout.height));
+          }}
+          style={[
+            styles.idlePanel,
+            {
+              backgroundColor: colors.background,
+              boxShadow: elevation.raised,
+              paddingBottom: clearance + space.lg,
+            },
+          ]}
         >
-          <SheetScrollView
-            contentContainerStyle={[
-              styles.sheetContent,
-              { paddingBottom: clearance + insets.bottom + space.lg },
-            ]}
-          >
-            <HomePanel />
-          </SheetScrollView>
-        </Sheet>
+          <HomePanel />
+        </View>
       </View>
     );
   }
@@ -276,6 +277,17 @@ const styles = StyleSheet.create({
   mapControls: {
     position: 'absolute',
     right: layout.gutter,
+  },
+  idlePanel: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: layout.gutter,
+    paddingTop: space.lg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    borderCurve: 'continuous',
   },
   sheetContent: {
     paddingHorizontal: layout.gutter,
