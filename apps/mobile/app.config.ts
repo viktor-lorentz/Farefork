@@ -76,10 +76,10 @@ export default ({ config }: ConfigContext): ExpoConfig =>
         {
           image: './assets/images/splash-icon-light.png',
           imageWidth: 112,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#F2EFE7',
           dark: {
             image: './assets/images/splash-icon-dark.png',
-            backgroundColor: '#000000',
+            backgroundColor: '#0D0D0C',
           },
         },
       ],
@@ -89,7 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
           locationWhenInUsePermission: `${APP_NAME} uses your location to set your pickup point and sort nearby deals.`,
         },
       ],
-      ['expo-notifications', { color: '#FFD400', defaultChannel: 'price-alerts' }],
+      ['expo-notifications', { color: '#C9F23D', defaultChannel: 'price-alerts' }],
       [
         'expo-build-properties',
         {

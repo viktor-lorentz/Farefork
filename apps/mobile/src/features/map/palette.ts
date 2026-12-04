@@ -16,6 +16,8 @@ export type MapPalette = {
   labelHalo: string;
   route: string;
   routeCasing: string;
+  /** Warm wash laid over Apple Maps tiles on iOS, which can't be restyled. */
+  tileTint: string;
 };
 
 export const mapPalettes: Record<ColorScheme, MapPalette> = {
@@ -35,6 +37,7 @@ export const mapPalettes: Record<ColorScheme, MapPalette> = {
     labelHalo: '#EEEBE3',
     route: '#151513',
     routeCasing: '#FFFFFF',
+    tileTint: 'rgba(242, 232, 210, 0.28)',
   },
   dark: {
     land: '#141413',
@@ -52,5 +55,6 @@ export const mapPalettes: Record<ColorScheme, MapPalette> = {
     labelHalo: '#141413',
     route: '#C9F23D',
     routeCasing: '#0B0C0C',
+    tileTint: 'rgba(42, 34, 16, 0.62)',
   },
 };

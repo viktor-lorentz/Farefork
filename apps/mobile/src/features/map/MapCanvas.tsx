@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { StyleSheet, View } from 'react-native';
 import { cuisineLabels } from '@repo/shared';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polygon, Polyline } from 'react-native-maps';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/design/theme';
 import { iconSize, radius, space } from '@/design/tokens';
@@ -193,6 +193,12 @@ export function MapCanvas({
           }}
           accessibilityLabel={trip ? 'Map showing your route' : 'Map'}
         >
+          <Polygon
+            coordinates={WORLD}
+            fillColor={palette.tileTint}
+            strokeWidth={0}
+            tappable={false}
+          />
           {trip ? (
             <>
               {trip.path.length > 1 ? (
@@ -263,6 +269,16 @@ export function MapCanvas({
     </View>
   );
 }
+
+// Covers the whole map so the tint sits above the tiles but below the route and pins.
+const WORLD = [
+  { latitude: -85, longitude: -179.9 },
+  { latitude: 85, longitude: -179.9 },
+  { latitude: 85, longitude: 0 },
+  { latitude: 85, longitude: 179.9 },
+  { latitude: -85, longitude: 179.9 },
+  { latitude: -85, longitude: 0 },
+];
 
 const styles = StyleSheet.create({
   place: {
