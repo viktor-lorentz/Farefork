@@ -1,5 +1,5 @@
 import type { AppDeps } from './app';
-import { createMockDealsSource } from './deals/mock';
+import { createCuratedDealsSource } from './deals/curated';
 import { sampleRestaurants } from './food/catalog';
 import { createMockDeliveryProviders } from './food/providers';
 import { createMockGeocoder } from './geo/geocoder';
@@ -15,7 +15,7 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     rideProviders: createMockRideProviders(),
     deliveryProviders: createMockDeliveryProviders(),
     restaurants: sampleRestaurants,
-    deals: createMockDealsSource(),
+    deals: createCuratedDealsSource(),
     now: () => fixedNow,
     ...overrides,
   };

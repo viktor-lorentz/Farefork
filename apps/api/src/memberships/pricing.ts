@@ -14,12 +14,21 @@ export type ActiveMembership = {
   tier: MembershipTier;
 };
 
+const retiredIds: Readonly<Record<string, string>> = {
+  lyft_pink: 'lyft_go',
+  lyft_pink_annual: 'lyft_go_annual',
+};
+
 export function resolveMemberships(
   catalog: MembershipCatalog,
   membershipIds: readonly string[],
 ): ActiveMembership[] {
   const active: ActiveMembership[] = [];
-  for (const id of membershipIds) {
+  for (const requested of membershipIds) {
+    const known = catalog.programs.some(
+      (program) => program.id === requested || program.tiers.some((tier) => tier.id === requested),
+    );
+    const id = known ? requested : (retiredIds[requested] ?? requested);
     for (const program of catalog.programs) {
       if (!program.available || active.some((entry) => entry.program.id === program.id)) {
         continue;

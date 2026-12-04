@@ -12,6 +12,7 @@ export const springs = {
   settle: { duration: 400, dampingRatio: 1 },
   snap: { duration: 400, dampingRatio: 0.8 },
   sheet: { duration: 300, dampingRatio: 0.8 },
+  glide: { duration: 380, dampingRatio: 0.82 },
 } as const;
 
 export const pressScale = 0.97;

@@ -173,7 +173,7 @@ export default function FoodMapScreen() {
             router.back();
           }}
         />
-        <AdaptiveGlass style={styles.titlePill}>
+        <AdaptiveGlass materialize style={styles.titlePill}>
           <Text variant="labelStrong" numberOfLines={1}>
             {address ? `Near ${address.name}` : 'Restaurants nearby'}
           </Text>
@@ -239,7 +239,7 @@ export default function FoodMapScreen() {
           style={[styles.hintWrap, { bottom: Math.max(insets.bottom, space.md) + space.xl }]}
           pointerEvents="none"
         >
-          <AdaptiveGlass style={styles.hint}>
+          <AdaptiveGlass materialize style={styles.hint}>
             <Text variant="label" tabular>
               {restaurants.length} places. Tap one to see it
             </Text>

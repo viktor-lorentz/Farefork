@@ -61,7 +61,7 @@ export function RideBookingBar() {
         { paddingBottom: clearance > 0 ? clearance + space.xs : Math.max(insets.bottom, space.sm) },
       ]}
     >
-      <AdaptiveGlass interactive style={styles.bar}>
+      <AdaptiveGlass interactive materialize style={styles.bar}>
         {bookable ? (
           <Button
             label={`${bookingLabel(selected)} · ${formatUsd(selected.priceCents)}`}

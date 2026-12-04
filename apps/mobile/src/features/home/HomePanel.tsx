@@ -12,10 +12,11 @@ import {
   ListRow,
   ListRowIcon,
   listGroupIconInset,
-  SegmentedControl,
+  PressableScale,
   Text,
   type SegmentOption,
 } from '@/design/components';
+import type { Icon } from '@/design/icons';
 import {
   BriefcaseIcon,
   ClockCounterClockwiseIcon,
@@ -37,7 +38,7 @@ import { useDeliveryAddress } from '@/features/food/useDeliveryAddress';
 import { useFood } from '@/stores/food';
 import { useVertical } from './useVertical';
 
-const verticalOptions: readonly SegmentOption<Vertical>[] = [
+export const verticalOptions: readonly SegmentOption<Vertical>[] = [
   { value: 'rides', label: 'Rides', icon: CarIcon },
   { value: 'food', label: 'Food', icon: ForkKnifeIcon },
 ];
@@ -50,11 +51,36 @@ function listNames(ids: readonly ProviderId[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+type QuickActionProps = {
+  icon: Icon;
+  label: string;
+  hint: string;
+  onPress: () => void;
+};
+
+function QuickAction({ icon: Glyph, label, hint, onPress }: QuickActionProps) {
+  const { colors } = useTheme();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={styles.quick}
+    >
+      <View style={[styles.quickIcon, { backgroundColor: colors.fill }]}>
+        <Glyph size={iconSize.lg} color={colors.textPrimary} weight="fill" />
+      </View>
+      <Text variant="captionStrong" numberOfLines={1}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
 function RidesContent() {
   const router = useRouter();
-  const { colors } = useTheme();
   const recents = useTrip((state) => state.recents).slice(0, 3);
-  const add = <PlusIcon size={iconSize.md} weight="bold" color={colors.textSecondary} />;
   return (
     <>
       {recents.length > 0 ? (
@@ -73,26 +99,32 @@ function RidesContent() {
           ))}
         </ListGroup>
       ) : null}
-      <ListGroup title="Saved places" inset={listGroupIconInset}>
-        <ListRow
-          title="Add home"
-          subtitle="One tap to price a ride home"
-          leading={<ListRowIcon icon={HouseIcon} />}
-          trailing={add}
+      <View style={styles.quickRow}>
+        <QuickAction
+          icon={HouseIcon}
+          label="Home"
+          hint="Add your home to price a ride there in one tap"
           onPress={() => {
             router.push('/rides/search');
           }}
         />
-        <ListRow
-          title="Add work"
-          subtitle="Save your commute"
-          leading={<ListRowIcon icon={BriefcaseIcon} />}
-          trailing={add}
+        <QuickAction
+          icon={BriefcaseIcon}
+          label="Work"
+          hint="Add your work address"
           onPress={() => {
             router.push('/rides/search');
           }}
         />
-      </ListGroup>
+        <QuickAction
+          icon={PlusIcon}
+          label="Add"
+          hint="Search a place to compare rides"
+          onPress={() => {
+            router.push('/rides/search');
+          }}
+        />
+      </View>
     </>
   );
 }
@@ -139,24 +171,16 @@ function FoodContent() {
 
 export function HomePanel() {
   const vertical = useVertical((state) => state.vertical);
-  const setVertical = useVertical((state) => state.setVertical);
   const membershipCount = usePreferences((state) => state.membershipIds.length);
   const router = useRouter();
   const ids = vertical === 'rides' ? rideProviderIds : deliveryProviderIds;
 
   return (
     <View style={styles.panel}>
-      <View style={styles.switcher}>
-        <SegmentedControl
-          options={verticalOptions}
-          value={vertical}
-          onChange={setVertical}
-          accessibilityLabel="Compare rides or food"
-        />
-        <Text variant="caption" tone="secondary" style={styles.compareLine}>
-          Comparing {listNames(ids)}
-        </Text>
-      </View>
+      <Text variant="titleM">{vertical === 'rides' ? 'Rides' : 'Delivery'}</Text>
+      <Text variant="caption" tone="secondary" style={styles.compareLine}>
+        Comparing {listNames(ids)}
+      </Text>
       {vertical === 'rides' ? <RidesContent /> : <FoodContent />}
       <ListGroup>
         <ListRow
@@ -185,6 +209,22 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   compareLine: {
-    paddingHorizontal: space.xxs,
+    marginTop: -space.md,
+  },
+  quickRow: {
+    flexDirection: 'row',
+    gap: space.lg,
+  },
+  quick: {
+    alignItems: 'center',
+    gap: space.xs,
+    minWidth: 64,
+  },
+  quickIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

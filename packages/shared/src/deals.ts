@@ -17,8 +17,12 @@ export const dealSchema = z.object({
   membershipProgramId: z.string().nullable(),
   membershipName: z.string().nullable(),
   eligible: z.boolean(),
+  requirement: z.string().nullable(),
+  sourceName: z.string().min(1),
+  sourceUrl: z.url(),
+  verifiedOn: z.iso.date(),
   startsAt: z.iso.datetime(),
-  expiresAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime().nullable(),
 });
 
 export type Deal = z.infer<typeof dealSchema>;
@@ -33,7 +37,7 @@ export const dealsQuerySchema = z.object({
 });
 
 export const dealsResponseSchema = z.object({
-  simulated: z.literal(true),
+  simulated: z.boolean(),
   generatedAt: z.iso.datetime(),
   deals: z.array(dealSchema),
 });

@@ -94,9 +94,9 @@ describe('POST /v1/rides/quotes', () => {
     );
     const byId = new Map(plain.quotes.map((quote) => [quote.id, quote]));
     const lyft = member.quotes.find((quote) => quote.id === 'lyft:standard')!;
-    expect(lyft.priceCents).toBeLessThan(byId.get('lyft:standard')!.priceCents);
-    expect(lyft.standardPriceCents).toBe(byId.get('lyft:standard')!.priceCents);
-    expect(lyft.membership?.programId).toBe('lyft_pink');
+    expect(lyft.priceCents).toBe(byId.get('lyft:standard')!.priceCents);
+    expect(lyft.creditBackCents).toBeGreaterThan(0);
+    expect(lyft.membership?.programId).toBe('lyft_go');
     const uber = member.quotes.find((quote) => quote.providerId === 'uber')!;
     expect(uber.priceCents).toBe(byId.get(uber.id)!.priceCents);
     expect(uber.creditBackCents).toBeGreaterThan(0);

@@ -1,0 +1,187 @@
+{
+  "version": "2026-11-05",
+  "effectiveFrom": "2026-11-05",
+  "programs": [
+    {
+      "id": "uber_one",
+      "name": "Uber One",
+      "providerIds": [
+        "uber",
+        "ubereats",
+        "postmates"
+      ],
+      "summary": "$0 delivery fee and lower service fees on food orders over $15, credits back on rides. Verify current terms.",
+      "available": true,
+      "tiers": [
+        {
+          "id": "uber_one",
+          "name": "Monthly",
+          "billing": "monthly",
+          "monthlyPriceCents": 999
+        },
+        {
+          "id": "uber_one_annual",
+          "name": "Annual",
+          "billing": "annual",
+          "monthlyPriceCents": 800
+        }
+      ],
+      "benefits": [
+        {
+          "type": "ride_credit_back",
+          "percent": 6,
+          "creditName": "Uber One credits",
+          "rideClasses": null
+        },
+        {
+          "type": "delivery_fee_waived",
+          "minSubtotalCents": 1500
+        },
+        {
+          "type": "service_fee_rate",
+          "rate": 0.05,
+          "minSubtotalCents": 1500
+        }
+      ]
+    },
+    {
+      "id": "dashpass",
+      "name": "DashPass",
+      "providerIds": [
+        "doordash"
+      ],
+      "summary": "$0 delivery fee and lower service fees on orders over $12. Verify current terms.",
+      "available": true,
+      "tiers": [
+        {
+          "id": "dashpass",
+          "name": "Monthly",
+          "billing": "monthly",
+          "monthlyPriceCents": 999
+        },
+        {
+          "id": "dashpass_annual",
+          "name": "Annual",
+          "billing": "annual",
+          "monthlyPriceCents": 800
+        }
+      ],
+      "benefits": [
+        {
+          "type": "delivery_fee_waived",
+          "minSubtotalCents": 1200
+        },
+        {
+          "type": "service_fee_rate",
+          "rate": 0.05,
+          "minSubtotalCents": 1200
+        }
+      ]
+    },
+    {
+      "id": "grubhub_plus",
+      "name": "Grubhub+",
+      "providerIds": [
+        "grubhub"
+      ],
+      "summary": "$0 delivery fee and lower service fees on orders over $12. Verify current terms.",
+      "available": true,
+      "tiers": [
+        {
+          "id": "grubhub_plus",
+          "name": "Monthly",
+          "billing": "monthly",
+          "monthlyPriceCents": 999
+        }
+      ],
+      "benefits": [
+        {
+          "type": "delivery_fee_waived",
+          "minSubtotalCents": 1200
+        },
+        {
+          "type": "service_fee_rate",
+          "rate": 0.08,
+          "minSubtotalCents": 1200
+        }
+      ]
+    },
+    {
+      "id": "lyft_go",
+      "name": "Lyft Go",
+      "providerIds": [
+        "lyft",
+        "doordash"
+      ],
+      "summary": "8% back in Lyft credits on the base fare of rides, up to $40 a month, and DashPass included. Replaced Lyft Pink on Nov 5, 2026. Verify current terms.",
+      "available": true,
+      "tiers": [
+        {
+          "id": "lyft_go",
+          "name": "Monthly",
+          "billing": "monthly",
+          "monthlyPriceCents": 999
+        },
+        {
+          "id": "lyft_go_annual",
+          "name": "Annual",
+          "billing": "annual",
+          "monthlyPriceCents": 800
+        }
+      ],
+      "benefits": [
+        {
+          "type": "ride_credit_back",
+          "percent": 8,
+          "creditName": "Lyft credits",
+          "rideClasses": null
+        },
+        {
+          "type": "delivery_fee_waived",
+          "minSubtotalCents": 1200
+        },
+        {
+          "type": "service_fee_rate",
+          "rate": 0.05,
+          "minSubtotalCents": 1200
+        }
+      ]
+    },
+    {
+      "id": "lyft_go_core",
+      "name": "Lyft Go Core",
+      "providerIds": [
+        "lyft"
+      ],
+      "summary": "5% back in Lyft credits on rides, no DashPass. Verify current terms.",
+      "available": true,
+      "tiers": [
+        {
+          "id": "lyft_go_core",
+          "name": "Monthly",
+          "billing": "monthly",
+          "monthlyPriceCents": 499
+        }
+      ],
+      "benefits": [
+        {
+          "type": "ride_credit_back",
+          "percent": 5,
+          "creditName": "Lyft credits",
+          "rideClasses": null
+        }
+      ]
+    },
+    {
+      "id": "waymo",
+      "name": "Waymo",
+      "providerIds": [
+        "waymo"
+      ],
+      "summary": "No membership program announced.",
+      "available": false,
+      "tiers": [],
+      "benefits": []
+    }
+  ]
+}

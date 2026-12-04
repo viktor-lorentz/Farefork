@@ -87,10 +87,22 @@ export function MapCanvas({
   const mapRef = useRef<MapView>(null);
   const palette = mapPalettes[scheme];
   const tiles = useSharedValue(0);
-  const tilesStyle = useAnimatedStyle(() => ({ opacity: tiles.value }));
+  const tilesStyle = useAnimatedStyle(() => ({ opacity: tiles.get() }));
   const delta = zoomToDelta(zoom);
   const padding = resolveInsets(insets);
   const firstCenter = useRef(true);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (tiles.get() === 0) {
+        tiles.set(
+          reducedMotion ? 1 : withTiming(1, { duration: duration.slow, easing: easing.out }),
+        );
+      }
+    }, 1500);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [tiles, reducedMotion]);
   const selectedPlace = shownPlaces.find((place) => place.id === selectedPlaceId);
   const selectedLatitude = selectedPlace?.latitude;
   const selectedLongitude = selectedPlace?.longitude;

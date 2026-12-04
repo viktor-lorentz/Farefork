@@ -19,7 +19,7 @@ import {
   type Geocoder,
   UpstreamError,
 } from './geo/geocoder';
-import { createMockDealsSource, type DealsSource } from './deals/mock';
+import { createCuratedDealsSource, type DealsSource } from './deals/curated';
 import { createNominatimGeocoder, withGeocoderFallback } from './geo/nominatim';
 import {
   createEstimateRouter,
@@ -71,7 +71,7 @@ export function defaultDeps(): AppDeps {
     geocoder,
     router,
     rideProviders: createMockRideProviders(),
-    deals: createMockDealsSource(),
+    deals: createCuratedDealsSource(),
     deliveryProviders: createMockDeliveryProviders(),
     restaurants:
       config.restaurants === 'sample'
@@ -176,7 +176,11 @@ export function createApp(deps: AppDeps = defaultDeps()) {
     }
     const now = deps.now?.() ?? new Date();
     const deals = await deps.deals.list({ ...parsed.data, now });
-    const body: DealsResponse = { simulated: true, generatedAt: now.toISOString(), deals };
+    const body: DealsResponse = {
+      simulated: deps.deals.simulated,
+      generatedAt: now.toISOString(),
+      deals,
+    };
     return c.json(body);
   });
 

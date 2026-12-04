@@ -4,7 +4,8 @@ import { allCatalogVersions, catalogFor } from './registry';
 
 describe('membership registry', () => {
   it('returns the active catalog for a date', () => {
-    expect(catalogFor(new Date('2026-11-18T12:00:00Z')).version).toBe('2026-11-01');
+    expect(catalogFor(new Date('2026-11-18T12:00:00Z')).version).toBe('2026-11-05');
+    expect(catalogFor(new Date('2026-11-02T12:00:00Z')).version).toBe('2026-11-01');
   });
 
   it('falls back to the earliest catalog before any effective date', () => {

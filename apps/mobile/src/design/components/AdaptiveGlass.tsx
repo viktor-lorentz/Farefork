@@ -5,7 +5,8 @@ import {
   isGlassEffectAPIAvailable,
   isLiquidGlassAvailable,
 } from 'expo-glass-effect';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useReduceTransparency } from '../a11y';
 import { useTheme } from '../theme';
@@ -23,6 +24,7 @@ export type AdaptiveGlassProps = {
   interactive?: boolean;
   variant?: 'regular' | 'clear';
   tint?: string;
+  materialize?: boolean;
   pointerEvents?: 'auto' | 'box-none' | 'none' | 'box-only';
   testID?: string;
 };
@@ -56,18 +58,36 @@ export function AdaptiveGlass({
   interactive = false,
   variant = 'regular',
   tint,
+  materialize = false,
   pointerEvents,
   testID,
 }: AdaptiveGlassProps) {
   const { colors, elevation, scheme } = useTheme();
   const reduceTransparency = useReduceTransparency();
+  const reducedMotion = useReducedMotion();
+  const [formed, setFormed] = useState(!materialize || reducedMotion);
+  useEffect(() => {
+    if (formed) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      setFormed(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [formed]);
 
   if (liquidGlass && !reduceTransparency) {
     return (
       <GlassView
         testID={testID}
         pointerEvents={pointerEvents}
-        glassEffectStyle={variant}
+        glassEffectStyle={{
+          style: formed ? variant : 'none',
+          animate: materialize,
+          animationDuration: 0.35,
+        }}
         tintColor={tint}
         colorScheme={scheme}
         isInteractive={interactive}

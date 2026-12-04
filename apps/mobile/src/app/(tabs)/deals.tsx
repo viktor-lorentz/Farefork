@@ -1,5 +1,5 @@
 import type { Deal, DealKind } from '@repo/shared';
-import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
@@ -29,12 +29,18 @@ function dealsMeta(list: readonly Deal[]): string | null {
     return null;
   }
   const unlocked = list.filter((deal) => deal.membershipName !== null && deal.eligible).length;
-  const count = `${list.length} ${list.length === 1 ? 'promo' : 'promos'}`;
+  const count = `${list.length} ${list.length === 1 ? 'offer' : 'offers'}`;
   return unlocked > 0 ? `${count} · ${unlocked} from your memberships` : count;
 }
 
+const checkedFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+
+function checkedOn(list: readonly Deal[]): string {
+  const latest = list.reduce((max, deal) => (deal.verifiedOn > max ? deal.verifiedOn : max), '');
+  return latest ? checkedFormat.format(new Date(`${latest}T12:00:00Z`)) : 'recently';
+}
+
 export default function DealsScreen() {
-  const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
   const deals = useDeals(filter === 'all' ? null : filter);
   const list = deals.data?.deals ?? [];
@@ -42,6 +48,7 @@ export default function DealsScreen() {
     <Screen contentStyle={styles.content}>
       <PageTitle title="Deals" meta={dealsMeta(list)} />
       <SegmentedControl
+        glass
         options={filters}
         value={filter}
         onChange={setFilter}
@@ -62,7 +69,7 @@ export default function DealsScreen() {
           }}
         />
       ) : list.length === 0 ? (
-        <EmptyState icon={TagIcon} title="No deals right now" body="Check back later this week." />
+        <EmptyState icon={TagIcon} title="No offers right now" body="Check back later this week." />
       ) : (
         <View>
           {list.map((deal, index) => (
@@ -71,13 +78,14 @@ export default function DealsScreen() {
               <DealRow
                 deal={deal}
                 onPress={() => {
-                  router.push(deal.kind === 'ride' ? '/rides/search' : '/food');
+                  void WebBrowser.openBrowserAsync(deal.sourceUrl);
                 }}
               />
             </View>
           ))}
           <Text variant="caption" tone="tertiary" style={styles.footnote}>
-            Sample promos. Each app sets its own terms at checkout.
+            Public offers from each company’s own page, checked {checkedOn(list)}. Values are what the
+            membership would cost over the offer period. Terms and eligibility are set by each company.
           </Text>
         </View>
       )}

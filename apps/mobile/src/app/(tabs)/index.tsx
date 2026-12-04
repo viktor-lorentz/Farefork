@@ -3,13 +3,19 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GlassGroup, IconButton, Sheet, SheetScrollView } from '@/design/components';
+import {
+  GlassGroup,
+  IconButton,
+  SegmentedControl,
+  Sheet,
+  SheetScrollView,
+} from '@/design/components';
+import { verticalOptions, HomePanel } from '@/features/home/HomePanel';
 import { CrosshairIcon } from '@/design/icons';
 import { useIsDesktopLayout, useTabBarClearance } from '@/design/layout';
 import { useTheme } from '@/design/theme';
 import { layout, space } from '@/design/tokens';
 import { HomeIdle } from '@/features/home/HomeIdle';
-import { HomePanel } from '@/features/home/HomePanel';
 import { HomeSearchPill } from '@/features/home/HomeSearchPill';
 import { MapCanvas } from '@/features/map/MapCanvas';
 import { defaultCenter, defaultZoom, type MapTrip, placesZoom } from '@/features/map/types';
@@ -60,6 +66,7 @@ export default function HomeScreen() {
     () => useDeviceLocation.getState().lastKnown ?? defaultCenter,
   );
   const vertical = useVertical((state) => state.vertical);
+  const setVertical = useVertical((state) => state.setVertical);
   const deliveryAddress = useDeliveryAddress();
   const foodMode = trip === null && vertical === 'food';
   const foodCenter = deliveryAddress ?? center;
@@ -181,6 +188,15 @@ export default function HomeScreen() {
         >
           <HomeSearchPill vertical={vertical} />
           <View pointerEvents="box-none" style={styles.mapTopControls}>
+            <View style={styles.verticalSwitch}>
+              <SegmentedControl
+                glass
+                options={verticalOptions}
+                value={vertical}
+                onChange={setVertical}
+                accessibilityLabel="Compare rides or food"
+              />
+            </View>
             {locateButton}
           </View>
         </GlassGroup>
@@ -249,7 +265,13 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   mapTopControls: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  verticalSwitch: {
+    width: 200,
   },
   mapControls: {
     position: 'absolute',
