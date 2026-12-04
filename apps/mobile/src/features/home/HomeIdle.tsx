@@ -1,9 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SegmentedControl } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { controlHeight, layout, space } from '@/design/tokens';
-import { HomePanel } from './HomePanel';
+import { HomePanel, verticalOptions } from './HomePanel';
 import { HomeSearchPill } from './HomeSearchPill';
 import { SkyHeader } from './SkyHeader';
 import { useVertical } from './useVertical';
@@ -15,6 +16,7 @@ export function HomeIdle({ variant = 'screen' }: { variant?: 'screen' | 'panel' 
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const vertical = useVertical((state) => state.vertical);
+  const setVertical = useVertical((state) => state.setVertical);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
@@ -36,6 +38,14 @@ export function HomeIdle({ variant = 'screen' }: { variant?: 'screen' | 'panel' 
       />
       <View style={[styles.pill, panel ? styles.panelInset : null]}>
         <HomeSearchPill vertical={vertical} />
+        <View style={styles.switch}>
+          <SegmentedControl
+            options={verticalOptions}
+            value={vertical}
+            onChange={setVertical}
+            accessibilityLabel="Compare rides or food"
+          />
+        </View>
       </View>
       <View style={[styles.body, panel ? styles.panelInset : null]}>
         <HomePanel />
@@ -51,6 +61,9 @@ const styles = StyleSheet.create({
   pill: {
     marginTop: -PILL_OVERLAP,
     paddingHorizontal: layout.gutter,
+  },
+  switch: {
+    paddingTop: space.md,
   },
   panelInset: {
     paddingHorizontal: layout.gutterWide - space.xs,
