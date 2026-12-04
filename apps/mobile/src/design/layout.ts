@@ -1,5 +1,5 @@
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
-import { useContext } from 'react';
+import { createContext, useContext } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { breakpoints, layout, space } from './tokens/spacing';
@@ -29,10 +29,16 @@ export function floatingTabBarOffset(bottomInset: number): number {
   return Math.max(bottomInset, space.sm);
 }
 
+export const NativeTabBarClearanceContext = createContext<number | undefined>(undefined);
+
 export function useTabBarClearance(): number {
+  const nativeClearance = useContext(NativeTabBarClearanceContext);
   const insideTabs = useContext(BottomTabBarHeightContext) !== undefined;
   const desktop = useIsDesktopLayout();
   const insets = useSafeAreaInsets();
+  if (nativeClearance !== undefined) {
+    return nativeClearance;
+  }
   if (!insideTabs || desktop) {
     return 0;
   }

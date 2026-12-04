@@ -83,9 +83,9 @@ Waymo has no program. Real perks also have exceptions (some restaurants, regions
 
 ## Accounts and stored data
 
-Accounts use Supabase (auth and Postgres). Per signed-in user, it stores:
+Sign-in uses Clerk (email codes). Account data lives in Supabase Postgres, which accepts the Clerk session token through Supabase's third-party auth. Per signed-in user, it stores:
 
-- **Email address**, for sign-in codes.
+- **Email address**, held by Clerk for sign-in codes.
 - **Favorites:** saved routes (place names, addresses and coordinates of both ends; routes from your current location store only the destination) and restaurant IDs.
 - **History:** only bookings the user confirms ("Did you book it?"), with provider, product or restaurant name, the route's place names or item count, prices and savings. No coordinates. Ride and delivery apps don't let other apps read a user's trips or orders, so Farefork can't check this automatically.
 
@@ -94,7 +94,7 @@ Accounts use Supabase (auth and Postgres). Per signed-in user, it stores:
 
 The price-alert job on GitHub Actions reads alerts and push tokens with the service role key, and sends notification text (route name and price) through Expo's push service, which hands it to Google or Apple.
 
-Everything is protected by row-level security and removed by **Delete account**. Supabase's built-in email is for testing only; production needs your own SMTP provider, which will process users' email addresses.
+Everything is protected by row-level security and removed by **Delete account**. Clerk's development instance is for testing only; production needs a Clerk production instance and your own domain.
 
 ## Maps and geodata
 

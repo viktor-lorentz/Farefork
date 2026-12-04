@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconButton, Sheet, SheetScrollView } from '@/design/components';
+import { GlassGroup, IconButton, Sheet, SheetScrollView } from '@/design/components';
 import { CrosshairIcon } from '@/design/icons';
 import { useIsDesktopLayout, useTabBarClearance } from '@/design/layout';
 import { useTheme } from '@/design/theme';
@@ -93,7 +93,7 @@ export default function HomeScreen() {
     <IconButton
       icon={CrosshairIcon}
       accessibilityLabel="Center on my location"
-      variant="raised"
+      variant="glass"
       onPress={() => {
         haptics.light();
         void locateDevice().then((result) => {
@@ -174,12 +174,16 @@ export default function HomeScreen() {
           insets={{ top: insets.top, bottom: layout.sheetPeek - layout.mapSheetOverlap }}
           showsUserLocation
         />
-        <View pointerEvents="box-none" style={[styles.mapTop, { top: insets.top + space.sm }]}>
+        <GlassGroup
+          pointerEvents="box-none"
+          spacing={space.sm}
+          style={[styles.mapTop, { top: insets.top + space.sm }]}
+        >
           <HomeSearchPill vertical={vertical} />
           <View pointerEvents="box-none" style={styles.mapTopControls}>
             {locateButton}
           </View>
-        </View>
+        </GlassGroup>
         <Sheet
           index={0}
           snapPoints={[layout.sheetPeek, `${layout.sheetMaxRatio * 100}%`]}

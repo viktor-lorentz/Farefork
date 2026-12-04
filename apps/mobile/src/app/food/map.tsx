@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AdaptiveGlass, IconButton, PressableScale, Text } from '@/design/components';
+import { AdaptiveGlass, GlassGroup, IconButton, PressableScale, Text } from '@/design/components';
 import { ArrowLeftIcon, CaretRightIcon } from '@/design/icons';
 import { useTheme } from '@/design/theme';
 import { iconSize, layout, radius, space } from '@/design/tokens';
@@ -160,11 +160,15 @@ export default function FoodMapScreen() {
         showsUserLocation
       />
 
-      <View style={[styles.topBar, { top: insets.top + space.sm }]} pointerEvents="box-none">
+      <GlassGroup
+        style={[styles.topBar, { top: insets.top + space.sm }]}
+        spacing={space.sm}
+        pointerEvents="box-none"
+      >
         <IconButton
           icon={ArrowLeftIcon}
           accessibilityLabel="Back"
-          variant="raised"
+          variant="glass"
           onPress={() => {
             router.back();
           }}
@@ -174,7 +178,7 @@ export default function FoodMapScreen() {
             {address ? `Near ${address.name}` : 'Restaurants nearby'}
           </Text>
         </AdaptiveGlass>
-      </View>
+      </GlassGroup>
 
       {open ? (
         <Animated.View

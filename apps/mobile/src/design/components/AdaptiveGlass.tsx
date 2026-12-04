@@ -1,5 +1,10 @@
 import { BlurView } from 'expo-blur';
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
+import {
+  GlassContainer,
+  GlassView,
+  isGlassEffectAPIAvailable,
+  isLiquidGlassAvailable,
+} from 'expo-glass-effect';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useReduceTransparency } from '../a11y';
@@ -16,14 +21,41 @@ export type AdaptiveGlassProps = {
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   interactive?: boolean;
+  variant?: 'regular' | 'clear';
+  tint?: string;
   pointerEvents?: 'auto' | 'box-none' | 'none' | 'box-only';
   testID?: string;
 };
+
+export type GlassGroupProps = {
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  spacing?: number;
+  pointerEvents?: 'auto' | 'box-none' | 'none' | 'box-only';
+};
+
+export function GlassGroup({ children, style, spacing = 12, pointerEvents }: GlassGroupProps) {
+  const reduceTransparency = useReduceTransparency();
+  if (liquidGlass && !reduceTransparency) {
+    return (
+      <GlassContainer spacing={spacing} style={style} pointerEvents={pointerEvents}>
+        {children}
+      </GlassContainer>
+    );
+  }
+  return (
+    <View style={style} pointerEvents={pointerEvents}>
+      {children}
+    </View>
+  );
+}
 
 export function AdaptiveGlass({
   children,
   style,
   interactive = false,
+  variant = 'regular',
+  tint,
   pointerEvents,
   testID,
 }: AdaptiveGlassProps) {
@@ -35,7 +67,8 @@ export function AdaptiveGlass({
       <GlassView
         testID={testID}
         pointerEvents={pointerEvents}
-        glassEffectStyle="regular"
+        glassEffectStyle={variant}
+        tintColor={tint}
         colorScheme={scheme}
         isInteractive={interactive}
         style={style}
@@ -60,8 +93,9 @@ export function AdaptiveGlass({
         }
         style={[
           styles.clip,
-          { boxShadow: elevation.raised },
+          { boxShadow: webBlur ? `${rim(scheme)}, ${elevation.raised}` : elevation.raised },
           webBlur && [styles.hairline, { borderColor: colors.border }],
+          tint !== undefined && { backgroundColor: tint },
           style,
         ]}
       >
@@ -77,9 +111,9 @@ export function AdaptiveGlass({
       style={[
         styles.hairline,
         {
-          backgroundColor: reduceTransparency ? colors.surface : colors.glassFallback,
+          backgroundColor: tint ?? (reduceTransparency ? colors.surface : colors.glassFallback),
           borderColor: colors.border,
-          boxShadow: elevation.raised,
+          boxShadow: reduceTransparency ? elevation.raised : `${rim(scheme)}, ${elevation.raised}`,
         },
         style,
       ]}
@@ -87,6 +121,12 @@ export function AdaptiveGlass({
       {children}
     </View>
   );
+}
+
+function rim(scheme: 'light' | 'dark'): string {
+  return scheme === 'dark'
+    ? 'inset 0px 1px 0px rgba(255, 255, 255, 0.10)'
+    : 'inset 0px 1px 0px rgba(255, 255, 255, 0.85)';
 }
 
 const styles = StyleSheet.create({

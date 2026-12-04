@@ -1,11 +1,11 @@
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { haptics } from '@/lib/haptics';
 import type { Icon } from '../icons';
 import { useTheme } from '../theme';
 import { iconSize, radius } from '../tokens/spacing';
+import { AdaptiveGlass } from './AdaptiveGlass';
 import { PressableScale } from './PressableScale';
 
-export type IconButtonVariant = 'plain' | 'filled' | 'raised';
+export type IconButtonVariant = 'plain' | 'filled' | 'raised' | 'glass';
 
 export type IconButtonProps = {
   icon: Icon;
@@ -29,6 +29,14 @@ export function IconButton({
   style,
 }: IconButtonProps) {
   const { colors, elevation } = useTheme();
+  const glyph = (
+    <Glyph
+      size={size >= 44 ? iconSize.lg : iconSize.md}
+      color={colors.textPrimary}
+      weight={active ? 'fill' : 'regular'}
+    />
+  );
+  const glass = variant === 'glass';
   return (
     <PressableScale
       accessibilityRole="button"
@@ -36,13 +44,14 @@ export function IconButton({
       accessibilityState={active === undefined ? { disabled } : { disabled, selected: active }}
       disabled={disabled}
       hitSlop={size < 44 ? (44 - size) / 2 : 0}
-      onPress={() => {
-        haptics.selection();
-        onPress?.();
-      }}
+      onPress={onPress}
       style={[
         styles.base,
-        { width: size, height: size, borderRadius: size >= 44 ? radius.md : radius.sm },
+        {
+          width: size,
+          height: size,
+          borderRadius: glass ? size / 2 : size >= 44 ? radius.md : radius.sm,
+        },
         variant === 'filled' && { backgroundColor: colors.fill },
         variant === 'raised' && {
           backgroundColor: colors.surfaceRaised,
@@ -52,17 +61,24 @@ export function IconButton({
         style,
       ]}
     >
-      <Glyph
-        size={size >= 44 ? iconSize.lg : iconSize.md}
-        color={colors.textPrimary}
-        weight={active ? 'fill' : 'regular'}
-      />
+      {glass ? (
+        <AdaptiveGlass interactive style={[styles.glass, { borderRadius: size / 2 }]}>
+          {glyph}
+        </AdaptiveGlass>
+      ) : (
+        glyph
+      )}
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glass: {
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

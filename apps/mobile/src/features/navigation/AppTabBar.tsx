@@ -8,14 +8,13 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSpring,
-  withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { AdaptiveGlass, Text } from '@/design/components';
 import { floatingTabBarOffset, useIsDesktopLayout } from '@/design/layout';
 import { useTheme } from '@/design/theme';
 import { iconSize, layout, radius, space } from '@/design/tokens';
-import { easing, springs } from '@/design/tokens/motion';
+import { springs } from '@/design/tokens/motion';
 import { haptics } from '@/lib/haptics';
 import { tabConfig, type TabConfig } from './tabs';
 import { Wordmark } from './Wordmark';
@@ -106,10 +105,10 @@ export function AppTabBar({ state, emitter, navigateToTab, insets }: BottomTabBa
   useEffect(() => {
     const target = focusedPosition * step;
     hover.set(focusedPosition);
-    offset.set(
-      reducedMotion ? target : withTiming(target, { duration: 200, easing: easing.inOut }),
-    );
-  }, [focusedPosition, step, reducedMotion, offset, hover]);
+    if (lens.get() === 0) {
+      offset.set(target);
+    }
+  }, [focusedPosition, step, offset, hover, lens]);
 
   const selectPosition = (position: number) => {
     const item = visible[position];

@@ -62,7 +62,7 @@ export function createMockDeliveryProvider(spec: DeliverySpec): DeliveryProvider
       if (!context.restaurant.providerIds.includes(spec.id)) {
         return Promise.resolve({
           status: 'unavailable',
-          reason: `This restaurant isn’t on ${name}.`,
+          reason: `Not on ${name} in this simulated catalog.`,
         });
       }
       if (context.distanceMeters > spec.maxDistanceMeters) {
